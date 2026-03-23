@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Using tflmetaR with gt for Professional Tables</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Using tflmetaR with gt for Professional
+Tables</h1>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>In clinical research and regulatory reporting, maintaining
+consistency and accuracy in table annotations—including titles,
+subtitles, footnotes, and data sources—is critical. Traditional
+approaches often embed these annotations directly within analysis
+scripts, leading to maintenance challenges, inconsistencies across
+outputs, and increased risk of errors during updates.</p>
+<p>The <code>tflmetaR</code> package addresses these challenges by
+implementing a <strong>separation of metadata and code</strong> design
+pattern. By externalizing table annotations into structured spreadsheets
+(Excel or CSV), <code>tflmetaR</code> enables:</p>
+<ul>
+<li><strong>Centralized metadata management</strong>: All titles,
+footnotes, and source information are stored in a single location to
+support audit and traceability</li>
+<li><strong>Reduced code complexity</strong>: Analysis scripts remain
+focused on data processing and visualization</li>
+<li><strong>Code stability</strong>: Metadata changes do not require
+modifications to validated code</li>
+<li><strong>Regulatory compliance</strong>: Supports audit-friendly
+workflows common in pharmaceutical and clinical settings</li>
+</ul>
+<p>This vignette demonstrates how to integrate <code>tflmetaR</code>
+with the <code>gt</code> package to create publication-quality tables
+with externally managed annotations.</p>
+<hr />
+</div>
+<div id="loading-required-packages" class="section level2">
+<h2>Loading Required Packages</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(tflmetaR)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(gt)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+<hr />
+</div>
+<div id="loading-table-metadata" class="section level2">
+<h2>Loading Table Metadata</h2>
+<p>The first step in using <code>tflmetaR</code> is loading the metadata
+file that contains your table annotations. The package supports both
+Excel (<code>.xlsx</code>, <code>.xls</code>) and CSV
+(<code>.csv</code>) formats through the <code>read_tfile()</code>
+function, with an optional sheet name for Excel files.</p>
+<p>The metadata file should contain standardized columns including
+<code>PGMNAME</code> (program name), <code>TTL1</code> (primary title),
+<code>FOOT1</code> (first footnote), and <code>SOURCE</code> (data
+source). Additional columns for subtitles (<code>TTL2</code>,
+<code>TTL3</code>, …), additional footnotes (<code>FOOT2</code>,
+<code>FOOT3</code>, …), population definitions, and bylines are also
+supported.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Load the sample metadata file included with the package</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>file_path <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;sample_titles.xlsx&quot;</span>, <span class="at">package =</span> <span class="st">&quot;tflmetaR&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Read the metadata from the &#39;footer&#39; sheet</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>meta <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">read_tfile</span>(<span class="at">filename =</span> file_path, <span class="at">sheetname =</span> <span class="st">&quot;footer&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># Preview the structure of the metadata</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Metadata columns:&quot;</span>, <span class="fu">paste</span>(<span class="fu">names</span>(meta), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>))</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; Metadata columns: TYPE, PGMNAME, OID, SOURCE, POPULATION, TTL1, TTL2, TTL3, BYLINE1, BYLINE2, BOOKM, FOOT1, FOOT2, FOOT3, FOOT4, FOOT5, FOOT6, FOOT7, FOOT8</span></span></code></pre></div>
+<p>The metadata file serves as a centralized repository for all table
+annotations, enabling consistent application across multiple outputs and
+facilitating updates without code modifications.</p>
+<hr />
+</div>
+<div id="extracting-table-annotations" class="section level2">
+<h2>Extracting Table Annotations</h2>
+<p>Once metadata is loaded, <code>tflmetaR</code> provides a suite of
+accessor functions to retrieve specific annotation components for a
+given table. Tables can be identified by their TFL number
+(<code>tnumber</code>) or program name (<code>pname</code>).</p>
+<div id="core-accessor-functions" class="section level3">
+<h3>Core Accessor Functions</h3>
+<table>
+<colgroup>
+<col width="24%" />
+<col width="44%" />
+<col width="31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Description</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>get_title()</code></td>
+<td>Retrieves title-related fields (TTL1, TTL2, etc.) from the
+metadata</td>
+<td>A data frame of non-missing title related fields</td>
+</tr>
+<tr class="even">
+<td><code>get_footnote()</code></td>
+<td>Retrieves footnote fields (FOOT1, FOOT2, etc.) from the
+metadata</td>
+<td>A data frame of non-missing footnote fields</td>
+</tr>
+<tr class="odd">
+<td><code>get_source()</code></td>
+<td>Retrieves source fields (e.g., SOURCE1) from the metadata</td>
+<td>A data frame of non-missing source fields</td>
+</tr>
+<tr class="even">
+<td><code>get_pop()</code></td>
+<td>Retrieves population field from the metadata</td>
+<td>A data frame of the population field</td>
+</tr>
+<tr class="odd">
+<td><code>get_byline()</code></td>
+<td>Retrieves byline fields (BYLINE1, BYLINE2, etc.) from the
+metadata</td>
+<td>A data frame of non-missing byline fields</td>
+</tr>
+<tr class="even">
+<td><code>get_pgmname()</code></td>
+<td>Retrieves program name field (PGMNAME) from the metadata</td>
+<td>A data frame of the program name field</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Extract metadata components for a specific table</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># Tables are identified by their TFL number (e.g., &quot;Table 2.1&quot;)</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>tfl_number <span class="ot">&lt;-</span> <span class="st">&quot;Table 2.1&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>title_info <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">get_title</span>(meta, <span class="at">tnumber =</span> tfl_number)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>footnotes <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">get_footnote</span>(meta, <span class="at">tnumber =</span> tfl_number, <span class="at">add_footr_tstamp =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>source_info <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">get_source</span>(meta, <span class="at">tnumber =</span> tfl_number)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>population <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">get_pop</span>(meta, <span class="at">tnumber =</span> tfl_number)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>pgm_name <span class="ot">&lt;-</span> tflmetaR<span class="sc">::</span><span class="fu">get_pgmname</span>(meta, <span class="at">tnumber =</span> tfl_number)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co"># Display extracted metadata</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Title:&quot;</span>, <span class="fu">unlist</span>(title_info<span class="sc">$</span>TTL1), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; Title: Table 2.1</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Population:&quot;</span>, <span class="fu">unlist</span>(population), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; Population: Penguin Population</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Program:&quot;</span>, <span class="fu">unlist</span>(pgm_name), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; Program: t_dm</span></span></code></pre></div>
+<p>Each function returns a data frame of the non-missing fields,
+allowing flexible integration with various table rendering packages.</p>
+<hr />
+</div>
+</div>
+<div id="creating-annotated-tables-with-gt" class="section level2">
+<h2>Creating Annotated Tables with gt</h2>
+<p>The <code>gt</code> package provides a powerful framework for
+creating publication-quality tables in R. When combined with
+<code>tflmetaR</code>, you can seamlessly apply externally managed
+annotations to your tables.</p>
+<div id="building-a-basic-annotated-table" class="section level3">
+<h3>Building a Basic Annotated Table</h3>
+<p>The following example demonstrates how to create a table with title,
+subtitle, footnotes, and source notes using metadata extracted via
+<code>tflmetaR</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Prepare sample data</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>sample_data <span class="ot">&lt;-</span> mtcars <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="fu">select</span>(mpg, cyl, hp, wt) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># Extract annotation text from metadata using [[1]] notation</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>main_title <span class="ot">&lt;-</span> title_info<span class="sc">$</span>TTL1[[<span class="dv">1</span>]]</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>subtitle <span class="ot">&lt;-</span> title_info<span class="sc">$</span>TTL2[[<span class="dv">1</span>]]</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>pop_text <span class="ot">&lt;-</span> population<span class="sc">$</span>POPULATION[[<span class="dv">1</span>]]</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co"># Extract multiple footnotes</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>foot1 <span class="ot">&lt;-</span> footnotes<span class="sc">$</span>FOOT1[[<span class="dv">1</span>]]</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>foot2 <span class="ot">&lt;-</span> footnotes<span class="sc">$</span>FOOT2[[<span class="dv">1</span>]]</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>source_text <span class="ot">&lt;-</span> source_info<span class="sc">$</span>SOURCE[[<span class="dv">1</span>]]</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co"># Create the annotated gt table</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>sample_data <span class="sc">|&gt;</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_header</span>(</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>    <span class="at">title =</span> main_title,</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>    <span class="at">subtitle =</span> gt<span class="sc">::</span><span class="fu">html</span>(<span class="fu">paste0</span>(subtitle, <span class="st">&quot;&lt;br&gt;&quot;</span>, pop_text))</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_footnote</span>(</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>    <span class="at">footnote =</span> foot1,</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>    <span class="at">locations =</span> gt<span class="sc">::</span><span class="fu">cells_column_labels</span>(<span class="at">columns =</span> mpg)</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_footnote</span>(</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>    <span class="at">footnote =</span> foot2,</span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>    <span class="at">locations =</span> gt<span class="sc">::</span><span class="fu">cells_column_labels</span>(<span class="at">columns =</span> cyl)</span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_source_note</span>(</span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a>    <span class="at">source_note =</span> <span class="fu">paste</span>(<span class="st">&quot;Source:&quot;</span>, source_text)</span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a>    <span class="at">mpg =</span> <span class="st">&quot;Miles/Gallon&quot;</span>,</span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a>    <span class="at">cyl =</span> <span class="st">&quot;Cylinders&quot;</span>,</span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a>    <span class="at">hp =</span> <span class="st">&quot;Horsepower&quot;</span>,</span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a>    <span class="at">wt =</span> <span class="st">&quot;Weight (1000 lbs)&quot;</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_options</span>(</span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a>    <span class="at">table.width =</span> gt<span class="sc">::</span><span class="fu">pct</span>(<span class="dv">100</span>),</span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a>    <span class="at">table.font.size =</span> gt<span class="sc">::</span><span class="fu">px</span>(<span class="dv">14</span>),</span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a>    <span class="at">heading.title.font.size =</span> gt<span class="sc">::</span><span class="fu">px</span>(<span class="dv">16</span>),</span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a>    <span class="at">heading.subtitle.font.size =</span> gt<span class="sc">::</span><span class="fu">px</span>(<span class="dv">14</span>)</span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a>  )</span></code></pre></div>
+<div id="vidmufxbkd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#vidmufxbkd table {
+font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+}
+#vidmufxbkd thead, #vidmufxbkd tbody, #vidmufxbkd tfoot, #vidmufxbkd tr, #vidmufxbkd td, #vidmufxbkd th {
+border-style: none;
+}
+#vidmufxbkd p {
+margin: 0;
+padding: 0;
+}
+#vidmufxbkd .gt_table {
+display: table;
+border-collapse: collapse;
+line-height: normal;
+margin-left: auto;
+margin-right: auto;
+color: #333333;
+font-size: 14px;
+font-weight: normal;
+font-style: normal;
+background-color: #FFFFFF;
+width: 100%;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #A8A8A8;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #A8A8A8;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+}
+#vidmufxbkd .gt_caption {
+padding-top: 4px;
+padding-bottom: 4px;
+}
+#vidmufxbkd .gt_title {
+color: #333333;
+font-size: 16px;
+font-weight: initial;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-color: #FFFFFF;
+border-bottom-width: 0;
+}
+#vidmufxbkd .gt_subtitle {
+color: #333333;
+font-size: 14px;
+font-weight: initial;
+padding-top: 3px;
+padding-bottom: 5px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-color: #FFFFFF;
+border-top-width: 0;
+}
+#vidmufxbkd .gt_heading {
+background-color: #FFFFFF;
+text-align: center;
+border-bottom-color: #FFFFFF;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#vidmufxbkd .gt_bottom_border {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#vidmufxbkd .gt_col_headings {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#vidmufxbkd .gt_col_heading {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 6px;
+padding-left: 5px;
+padding-right: 5px;
+overflow-x: hidden;
+}
+#vidmufxbkd .gt_column_spanner_outer {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+padding-top: 0;
+padding-bottom: 0;
+padding-left: 4px;
+padding-right: 4px;
+}
+#vidmufxbkd .gt_column_spanner_outer:first-child {
+padding-left: 0;
+}
+#vidmufxbkd .gt_column_spanner_outer:last-child {
+padding-right: 0;
+}
+#vidmufxbkd .gt_column_spanner {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 5px;
+overflow-x: hidden;
+display: inline-block;
+width: 100%;
+}
+#vidmufxbkd .gt_spanner_row {
+border-bottom-style: hidden;
+}
+#vidmufxbkd .gt_group_heading {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+text-align: left;
+}
+#vidmufxbkd .gt_empty_group_heading {
+padding: 0.5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: middle;
+}
+#vidmufxbkd .gt_from_md > :first-child {
+margin-top: 0;
+}
+#vidmufxbkd .gt_from_md > :last-child {
+margin-bottom: 0;
+}
+#vidmufxbkd .gt_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+margin: 10px;
+border-top-style: solid;
+border-top-width: 1px;
+border-top-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+overflow-x: hidden;
+}
+#vidmufxbkd .gt_stub {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+}
+#vidmufxbkd .gt_stub_row_group {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+vertical-align: top;
+}
+#vidmufxbkd .gt_row_group_first td {
+border-top-width: 2px;
+}
+#vidmufxbkd .gt_row_group_first th {
+border-top-width: 2px;
+}
+#vidmufxbkd .gt_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#vidmufxbkd .gt_first_summary_row {
+border-top-style: solid;
+border-top-color: #D3D3D3;
+}
+#vidmufxbkd .gt_first_summary_row.thick {
+border-top-width: 2px;
+}
+#vidmufxbkd .gt_last_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#vidmufxbkd .gt_grand_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#vidmufxbkd .gt_first_grand_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-style: double;
+border-top-width: 6px;
+border-top-color: #D3D3D3;
+}
+#vidmufxbkd .gt_last_grand_summary_row_top {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: double;
+border-bottom-width: 6px;
+border-bottom-color: #D3D3D3;
+}
+#vidmufxbkd .gt_striped {
+background-color: rgba(128, 128, 128, 0.05);
+}
+#vidmufxbkd .gt_table_body {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#vidmufxbkd .gt_footnotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#vidmufxbkd .gt_footnote {
+margin: 0px;
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#vidmufxbkd .gt_sourcenotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#vidmufxbkd .gt_sourcenote {
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#vidmufxbkd .gt_left {
+text-align: left;
+}
+#vidmufxbkd .gt_center {
+text-align: center;
+}
+#vidmufxbkd .gt_right {
+text-align: right;
+font-variant-numeric: tabular-nums;
+}
+#vidmufxbkd .gt_font_normal {
+font-weight: normal;
+}
+#vidmufxbkd .gt_font_bold {
+font-weight: bold;
+}
+#vidmufxbkd .gt_font_italic {
+font-style: italic;
+}
+#vidmufxbkd .gt_super {
+font-size: 65%;
+}
+#vidmufxbkd .gt_footnote_marks {
+font-size: 75%;
+vertical-align: 0.4em;
+position: initial;
+}
+#vidmufxbkd .gt_asterisk {
+font-size: 100%;
+vertical-align: 0;
+}
+#vidmufxbkd .gt_indent_1 {
+text-indent: 5px;
+}
+#vidmufxbkd .gt_indent_2 {
+text-indent: 10px;
+}
+#vidmufxbkd .gt_indent_3 {
+text-indent: 15px;
+}
+#vidmufxbkd .gt_indent_4 {
+text-indent: 20px;
+}
+#vidmufxbkd .gt_indent_5 {
+text-indent: 25px;
+}
+#vidmufxbkd .katex-display {
+display: inline-flex !important;
+margin-bottom: 0.75em !important;
+}
+#vidmufxbkd div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+height: 0px !important;
+}
+</style>
+<table class="gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+  <thead>
+    <tr class="gt_heading">
+      <td colspan="4" class="gt_heading gt_title gt_font_normal" style>Table 2.1</td>
+    </tr>
+    <tr class="gt_heading">
+      <td colspan="4" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border" style>Sample Table Using mtcars Data<br>Penguin Population</td>
+    </tr>
+    <tr class="gt_col_headings">
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="mpg">Miles/Gallon<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="cyl">Cylinders<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span></th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="hp">Horsepower</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="wt">Weight (1000 lbs)</th>
+    </tr>
+  </thead>
+  <tbody class="gt_table_body">
+    <tr><td headers="mpg" class="gt_row gt_right">21.0</td>
+<td headers="cyl" class="gt_row gt_right">6</td>
+<td headers="hp" class="gt_row gt_right">110</td>
+<td headers="wt" class="gt_row gt_right">2.6</td></tr>
+    <tr><td headers="mpg" class="gt_row gt_right">21.0</td>
+<td headers="cyl" class="gt_row gt_right">6</td>
+<td headers="hp" class="gt_row gt_right">110</td>
+<td headers="wt" class="gt_row gt_right">2.9</td></tr>
+    <tr><td headers="mpg" class="gt_row gt_right">22.8</td>
+<td headers="cyl" class="gt_row gt_right">4</td>
+<td headers="hp" class="gt_row gt_right">93</td>
+<td headers="wt" class="gt_row gt_right">2.3</td></tr>
+    <tr><td headers="mpg" class="gt_row gt_right">21.4</td>
+<td headers="cyl" class="gt_row gt_right">6</td>
+<td headers="hp" class="gt_row gt_right">110</td>
+<td headers="wt" class="gt_row gt_right">3.2</td></tr>
+    <tr><td headers="mpg" class="gt_row gt_right">18.7</td>
+<td headers="cyl" class="gt_row gt_right">8</td>
+<td headers="hp" class="gt_row gt_right">175</td>
+<td headers="wt" class="gt_row gt_right">3.4</td></tr>
+  </tbody>
+  <tfoot>
+    <tr class="gt_footnotes">
+      <td class="gt_footnote" colspan="4"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> ES = Enrolled Set</td>
+    </tr>
+    <tr class="gt_footnotes">
+      <td class="gt_footnote" colspan="4"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span> Reference: Listing 2.1</td>
+    </tr>
+    <tr class="gt_sourcenotes">
+      <td class="gt_sourcenote" colspan="4">Source: palmerpenguins</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+<p>The <code>gt</code> package offers extensive customization options
+for table styling, including:</p>
+<ul>
+<li><strong><code>tab_header()</code></strong>: Adds title and optional
+subtitle</li>
+<li><strong><code>tab_footnote()</code></strong>: Adds footnotes with
+precise location targeting</li>
+<li><strong><code>tab_source_note()</code></strong>: Adds source
+attribution at the table footer</li>
+<li><strong><code>tab_options()</code></strong>: Controls global table
+styling options</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<p>The <code>tflmetaR</code> package provides a robust solution for
+managing table annotations in clinical and regulatory reporting
+environments. By externalizing metadata to structured spreadsheets,
+organizations can:</p>
+<ul>
+<li><strong>Streamline maintenance</strong>: Update titles, footnotes,
+and source information without modifying analysis code</li>
+<li><strong>Ensure consistency</strong>: Apply standardized annotations
+across all Tables, Figures, and Listings (TFLs)</li>
+<li><strong>Support compliance</strong>: Maintain audit-ready
+documentation with clear separation of data and presentation logic</li>
+<li><strong>Enhance collaboration</strong>: Allow non-programmers to
+review and update table annotations directly</li>
+</ul>
+<p>When combined with modern table rendering packages like
+<code>gt</code>, <code>tflmetaR</code> enables the creation of
+publication-quality outputs that meet the demanding requirements of
+pharmaceutical and clinical research.</p>
+<hr />
+</div>
+<div id="related-resources" class="section level2">
+<h2>Related Resources</h2>
+<div id="compatible-table-packages" class="section level3">
+<h3>Compatible Table Packages</h3>
+<ul>
+<li><a href="https://gt.rstudio.com/"><code>gt</code></a> -
+Publication-quality tables with extensive customization</li>
+<li><a href="https://davidgohel.github.io/flextable/"><code>flextable</code></a>
+- Tables for Word, PowerPoint, and HTML</li>
+<li><a href="https://hughjonesd.github.io/huxtable/"><code>huxtable</code></a>
+- Tables with a simple, modern interface</li>
+</ul>
+</div>
+<div id="tflmetar-core-functions" class="section level3">
+<h3>tflmetaR Core Functions</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>read_tfile()</code></td>
+<td>Read metadata from Excel or CSV</td>
+</tr>
+<tr class="even">
+<td><code>get_title()</code></td>
+<td>Retrieve titles and subtitles</td>
+</tr>
+<tr class="odd">
+<td><code>get_footnote()</code></td>
+<td>Retrieve footnotes</td>
+</tr>
+<tr class="even">
+<td><code>get_source()</code></td>
+<td>Retrieve data source</td>
+</tr>
+<tr class="odd">
+<td><code>get_pop()</code></td>
+<td>Retrieve population</td>
+</tr>
+<tr class="even">
+<td><code>get_byline()</code></td>
+<td>Retrieve bylines</td>
+</tr>
+<tr class="odd">
+<td><code>get_pgmname()</code></td>
+<td>Retrieve program name</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
